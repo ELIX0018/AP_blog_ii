@@ -209,6 +209,7 @@ const editorToolbars = [
   'link',
   'image',
   'table',
+  0,
   '-',
   'revoke',
   'next',
