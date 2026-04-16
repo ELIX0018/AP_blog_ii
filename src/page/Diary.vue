@@ -102,7 +102,7 @@
       </n-card>
     </n-gi>
   </n-grid>
-  <n-modal v-model:show="showColorPicker" :show-icon="false" preset="card" style="width: 220px; padding: 0;">
+  <n-modal v-model:show="showColorPicker" :show-icon="false" preset="card" style="width: 240px; padding: 0;">
     <div class="color-picker-container">
       <div class="color-grid">
         <div
@@ -381,8 +381,9 @@ onActivated(() => {
 }
 
 .color-item {
-  width: 28px;
-  height: 28px;
+  aspect-ratio: 1;
+  min-width: 24px;
+  min-height: 24px;
   border-radius: 4px;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
@@ -392,6 +393,7 @@ onActivated(() => {
 .color-item:hover {
   transform: scale(1.15);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  z-index: 1;
 }
 
 .color-item:active {
