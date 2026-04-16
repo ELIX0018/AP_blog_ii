@@ -102,24 +102,20 @@
       </n-card>
     </n-gi>
   </n-grid>
-  <n-modal v-model:show="showColorPicker" :show-icon="false">
-    <n-card title="选择字体颜色" :bordered="false">
-      <n-grid :cols="4" :x-gap="12" :y-gap="12">
-        <n-gi v-for="color in colorOptions" :key="color.value">
-          <n-button
-            block
-            :style="{ backgroundColor: color.value, color: color.value === '#ffffff' ? '#333' : '#fff' }"
-            @click="applyColor(color.value)"
-          >
-            {{ color.label }}
-          </n-button>
-        </n-gi>
-      </n-grid>
-      <n-divider />
-      <n-space justify="center">
-        <n-button @click="showColorPicker = false">取消</n-button>
-      </n-space>
-    </n-card>
+  <n-modal v-model:show="showColorPicker" :show-icon="false" preset="card" style="width: 220px; padding: 0;">
+    <div class="color-picker-container">
+      <div class="color-grid">
+        <div
+          v-for="color in colorOptions"
+          :key="color.value"
+          class="color-item"
+          :style="{ backgroundColor: color.value }"
+          @click="applyColor(color.value)"
+        >
+          <span v-if="color.value === '#ffffff'" class="white-border"></span>
+        </div>
+      </div>
+    </div>
   </n-modal>
 </template>
 
@@ -371,5 +367,45 @@ onActivated(() => {
 </script>
 
 <style scoped>
+</style>
 
+<style>
+.color-picker-container {
+  padding: 12px;
+}
+
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+
+.color-item {
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  position: relative;
+}
+
+.color-item:hover {
+  transform: scale(1.15);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.color-item:active {
+  transform: scale(1.1);
+}
+
+.white-border {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  pointer-events: none;
+}
 </style>
