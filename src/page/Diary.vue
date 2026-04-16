@@ -31,12 +31,23 @@
               </n-form-item>
               <n-form-item label="内容">
                 <MdEditor
+                  ref="mdeditorRef"
                   :toolbars="editorToolbars"
                   :theme="isdarkTheme ? 'dark' : 'light'"
                   v-model="diaryContent"
                   @onUploadImg="onUploadImg"
                   style="min-height: 300px"
-                />
+                >
+                  <template #defToolbars>
+                    <NormalToolbar title="字体颜色" @onClick="showColorPicker = true">
+                      <template #trigger>
+                        <n-icon style="padding-bottom: 5px;cursor: pointer" :size="20">
+                          <ColorPaletteOutline />
+                        </n-icon>
+                      </template>
+                    </NormalToolbar>
+                  </template>
+                </MdEditor>
               </n-form-item>
             </n-form>
             <n-divider />
@@ -91,19 +102,38 @@
       </n-card>
     </n-gi>
   </n-grid>
+  <n-modal v-model:show="showColorPicker" :show-icon="false">
+    <n-card title="选择字体颜色" :bordered="false">
+      <n-grid :cols="4" :x-gap="12" :y-gap="12">
+        <n-gi v-for="color in colorOptions" :key="color.value">
+          <n-button
+            block
+            :style="{ backgroundColor: color.value, color: color.value === '#ffffff' ? '#333' : '#fff' }"
+            @click="applyColor(color.value)"
+          >
+            {{ color.label }}
+          </n-button>
+        </n-gi>
+      </n-grid>
+      <n-divider />
+      <n-space justify="center">
+        <n-button @click="showColorPicker = false">取消</n-button>
+      </n-space>
+    </n-card>
+  </n-modal>
 </template>
 
 <script setup lang="ts">
 import BackgroundPlate from '../components/background/BackgroundPlate.vue'
 import DiaryModule from '../components/Diary/DiaryModule.vue';
-import {PawOutline, AddOutline, RemoveOutline, SendOutline} from '@vicons/ionicons5'
+import {PawOutline, AddOutline, RemoveOutline, SendOutline, ColorPaletteOutline} from '@vicons/ionicons5'
 import {VaeStore} from "../store";
 import { getDiariesApi, createDiaryApi, uploadArticleImageApi } from '../utils/api'
 import {storeToRefs} from "pinia";
 import {computed, inject, onActivated, reactive, ref, watch, onMounted} from "vue";
 import {useMessage, useDialog} from "naive-ui";
 import {onBeforeRouteLeave} from "vue-router";
-import { MdEditor } from 'md-editor-v3';
+import { MdEditor, NormalToolbar } from 'md-editor-v3';
 import 'md-editor-v3/lib/style.css';
 import * as imageConversion from "image-conversion";
 import axios from "axios";
@@ -127,6 +157,38 @@ const diaryTitle = ref('');
 const diaryContent = ref('');
 const publishing = ref(false);
 const CompressionSize = ref(200);
+const mdeditorRef = ref<any>(null);
+
+const showColorPicker = ref(false);
+const colorOptions = [
+  { label: '红色', value: '#ef4444' },
+  { label: '橙色', value: '#f97316' },
+  { label: '黄色', value: '#eab308' },
+  { label: '绿色', value: '#22c55e' },
+  { label: '青色', value: '#06b6d4' },
+  { label: '蓝色', value: '#3b82f6' },
+  { label: '紫色', value: '#a855f7' },
+  { label: '粉色', value: '#ec4899' },
+  { label: '黑色', value: '#1f2937' },
+  { label: '灰色', value: '#6b7280' },
+  { label: '深灰', value: '#374151' },
+  { label: '白色', value: '#ffffff' },
+];
+
+const applyColor = (color: string) => {
+  showColorPicker.value = false;
+  if (mdeditorRef.value) {
+    mdeditorRef.value.insert((selectedText: string) => {
+      const text = selectedText || '彩色文字';
+      return {
+        targetValue: `<span style="color: ${color};">${text}</span>`,
+        select: true,
+        deviationStart: `<span style="color: ${color};">`.length,
+        deviationEnd: `</span>`.length
+      };
+    });
+  }
+};
 
 const editorToolbars = [
   'bold',
